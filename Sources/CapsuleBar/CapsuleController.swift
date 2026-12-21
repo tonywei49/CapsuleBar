@@ -116,8 +116,14 @@ final class CapsuleController {
         return "screen=\(g.screenFrame) notch=\(g.hasNotch) notchWidth=\(g.notchWidth) bar=\(g.barHeight) panel=\(panel.frame)"
     }
 
+    /// Closes the panel for good. The content view must go too: its root view holds this
+    /// controller, which holds the panel, so a closed capsule would otherwise stay alive and keep
+    /// laying out and animating on every monitor update.
     func close() {
+        messageTask?.cancel()
+        cancellables.removeAll()
         panel.orderOut(nil)
+        panel.contentView = nil
         panel.close()
     }
 
